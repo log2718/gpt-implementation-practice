@@ -112,6 +112,18 @@ class FeedForward(nn.Module):
     def forward(self, x):
         return self.net(x)
     
+#Transformer block - communication (self attention) followed by computation (ffwd)
+class Block(nn.Module):
+    def __init__(self, n_embd, n_head):
+        super().__init__() 
+        head_size = n_embd // n_head
+        self.sa = MultiHeadAttention(n_head, head_size) 
+        self.ffwd = FeedForward(n_embd)
+    
+    def forward(self, x):
+        x = self.sa(x)
+        x = self.ffwd(x)
+        return x    
 
 #simple bigram model
 class BigramLanguageModel(nn.Module):
@@ -132,6 +144,7 @@ class BigramLanguageModel(nn.Module):
         pos_emb = self.position_embedding_table(torch.arange(T, device=device)) #(T, C=n_embd)
         x = token_emb + pos_emb #(B, T, C)
         x = self.sa_heads(x) #apply one self attention head
+        x = self.ffwd(x) #(B, T, C)
         logits = self.lm_head(x) #(B, T, vocab_size)
 
         if targets is None:
