@@ -4,16 +4,21 @@ import torch.nn as nn
 from torch.nn import functional as F
 
 #Hyperparameters ----
-batch_size = 64 # to be processed in parallel
-block_size = 256 # maximum context length
-max_iters = 5000 
-eval_interval = 500
+batch_size = 32 # to be processed in parallel
+block_size = 128 # maximum context length
+max_iters = 2000
+eval_interval = 200
 learning_rate = 3e-4
-device = 'cuda' if torch.cuda.is_available() else 'cpu'
-eval_iters = 200
-n_embd = 384  #embedding dimension
+if torch.cuda.is_available():
+    device = "cuda"
+elif torch.backends.mps.is_available():
+    device = "mps"
+else:
+    device = "cpu"
+eval_iters = 50
+n_embd = 192  #embedding dimension
 n_head = 6
-n_layer = 6
+n_layer = 4
 dropout = 0.2
 # -------------------
 torch.manual_seed(1337)
