@@ -101,6 +101,7 @@ class MultiHeadAttention(nn.Module):
     def forward(self, x):
         return torch.cat([head(x) for head in self.heads], dim=-1) #concatenate along the channel dimensions
 
+
 class FeedForward(nn.Module):
     def __init__(self, n_embd):
         super().__init__() 
@@ -132,8 +133,12 @@ class BigramLanguageModel(nn.Module):
         # lookup table for the next token's logits
         self.token_embedding_table = nn.Embedding(vocab_size, n_embd)
         self.position_embedding_table = nn.Embedding(block_size, n_embd)
-        self.sa_heads = MultiHeadAttention(4, n_embd // 4)  #four attention heads of 8 dimensions each
-        self.ffwd = FeedForward(n_embd)
+        #transformer blocks
+        self.blocks = nn.Sequential(
+            Block(n_embd, n_head = 4),
+            Block(n_embd, n_head = 4),
+            Block(n_embd, n_head = 4),
+        )
         self.lm_head = nn.Linear(n_embd, vocab_size)  #language model head
 
     def forward(self, idx, targets=None):
@@ -143,8 +148,7 @@ class BigramLanguageModel(nn.Module):
         token_emb = self.token_embedding_table(idx) #(Batch, Time, Channel) = 4,8,n_embd
         pos_emb = self.position_embedding_table(torch.arange(T, device=device)) #(T, C=n_embd)
         x = token_emb + pos_emb #(B, T, C)
-        x = self.sa_heads(x) #apply one self attention head
-        x = self.ffwd(x) #(B, T, C)
+        x = self.blocks(x) #apply transformer blocks
         logits = self.lm_head(x) #(B, T, vocab_size)
 
         if targets is None:
