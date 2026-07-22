@@ -6,8 +6,8 @@ from torch.nn import functional as F
 #Hyperparameters ----
 batch_size = 32 # to be processed in parallel
 block_size = 128 # maximum context length
-max_iters = 2000
-eval_interval = 200
+max_iters = 5000
+eval_interval = 500
 learning_rate = 3e-4
 if torch.cuda.is_available():
     device = "cuda"
@@ -15,7 +15,7 @@ elif torch.backends.mps.is_available():
     device = "mps"
 else:
     device = "cpu"
-eval_iters = 50
+eval_iters = 100
 n_embd = 192  #embedding dimension
 n_head = 6
 n_layer = 4
@@ -221,4 +221,4 @@ for iter in range(max_iters):
 
 #generate with the model
 context = torch.zeros((1,1), dtype=torch.long, device=device) 
-print(decode(m.generate(context, max_new_tokens=500)[0].tolist())) 
+print(decode(m.generate(context, max_new_tokens=3000)[0].tolist())) 
